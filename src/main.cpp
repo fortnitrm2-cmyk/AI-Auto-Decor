@@ -1,12 +1,11 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/EditorUI.hpp>
+#include <Geode/ui/Layout.hpp>
 
 #include <string>
-#include <vector>
 
 using namespace geode::prelude;
 
-// Получение количества выделенных объектов
 static size_t getSelectionCount(EditorUI* editor) {
     auto selected = editor->getSelectedObjects();
     if (!selected) return 0;
@@ -21,8 +20,6 @@ static size_t getSelectionCount(EditorUI* editor) {
 class AIDecorPopup : public Popup {
 protected:
     CCLabelBMFont* m_styleStatus = nullptr;
-    CCLabelBMFont* m_selectionLabel = nullptr;
-
     std::string m_selectedStyle = "HELL";
 
     bool init(size_t selectedCount) {
@@ -36,29 +33,37 @@ protected:
 
         this->setTitle("AI AUTO DECOR");
 
-        float leftX = -width * 0.34f;
-        float centerX = 0.f;
-        float rightX = width * 0.34f;
+        // Используем реальные размеры окна Popup
+        const float w = m_size.width;
+        const float h = m_size.height;
 
-        float panelY = -height * 0.025f;
-        float panelH = height * 0.72f;
+        // Центры трёх панелей
+        const float leftX = -w * 0.345f;
+        const float centerX = 0.f;
+        const float rightX = w * 0.345f;
 
-        // Создание цветной панели
-        auto addPanel = [&](float x, float w) {
+        const float panelY = -h * 0.025f;
+        const float panelH = h * 0.72f;
+
+        // Все элементы добавляются во внутренний слой Popup
+        auto addPanel = [&](float x, float panelWidth, ccColor4B color) {
             auto panel = CCLayerColor::create(
-                ccc4(35, 18, 62, 245),
-                w,
+                color,
+                panelWidth,
                 panelH
             );
 
-            panel->setAnchorPoint({0.5f, 0.5f});
-            panel->setPosition({x, panelY});
-            this->addChild(panel, -1);
+            m_mainLayer->addChildAtPosition(
+                panel,
+                Anchor::Center,
+                ccp(x, panelY)
+            );
         };
 
-        addPanel(leftX, width * 0.29f);
-        addPanel(centerX, width * 0.37f);
-        addPanel(rightX, width * 0.26f);
+        // Фиолетовые панели
+        addPanel(leftX, w * 0.29f, ccc4(42, 18, 75, 250));
+        addPanel(centerX, w * 0.37f, ccc4(29, 13, 54, 250));
+        addPanel(rightX, w * 0.29f, ccc4(42, 18, 75, 250));
 
         // Заголовок левой панели
         auto styleTitle = CCLabelBMFont::create(
@@ -66,13 +71,14 @@ protected:
             "bigFont.fnt"
         );
         styleTitle->setScale(0.55f);
-        styleTitle->setPosition({
-            leftX,
-            height * 0.28f
-        });
-        this->addChild(styleTitle);
 
-        // Восемь стилей
+        m_mainLayer->addChildAtPosition(
+            styleTitle,
+            Anchor::Center,
+            ccp(leftX, h * 0.255f)
+        );
+
+        // Кнопки стилей
         const char* styles[] = {
             "HELL", "GLOW", "SPACE", "TECH",
             "NATURE", "FUTURE", "RETRO", "VOID"
@@ -81,9 +87,9 @@ protected:
         auto styleMenu = CCMenu::create();
         styleMenu->setPosition({0, 0});
 
-        float startY = height * 0.13f;
-        float gapX = width * 0.078f;
-        float gapY = height * 0.105f;
+        float gapX = w * 0.066f;
+        float gapY = h * 0.095f;
+        float startY = h * 0.105f;
 
         for (int i = 0; i < 8; i++) {
             auto sprite = ButtonSprite::create(
@@ -100,119 +106,129 @@ protected:
             );
 
             button->setTag(i);
-            button->setScale(0.72f);
+            button->setScale(0.68f);
 
             int col = i % 4;
             int row = i / 4;
 
             button->setPosition({
-                leftX + (col - 1.5f) * gapX,
+                (col - 1.5f) * gapX,
                 startY - row * gapY
             });
 
             styleMenu->addChild(button);
         }
 
-        this->addChild(styleMenu);
+        m_mainLayer->addChildAtPosition(
+            styleMenu,
+            Anchor::Center,
+            ccp(leftX, 0)
+        );
 
-        // Статус выбранного стиля
+        // Текущий стиль
         m_styleStatus = CCLabelBMFont::create(
             "STYLE: HELL",
             "bigFont.fnt"
         );
-        m_styleStatus->setScale(0.45f);
-        m_styleStatus->setPosition({
-            leftX,
-            -height * 0.18f
-        });
-        this->addChild(m_styleStatus);
+        m_styleStatus->setScale(0.42f);
 
-        // Центральный предпросмотр
+        m_mainLayer->addChildAtPosition(
+            m_styleStatus,
+            Anchor::Center,
+            ccp(leftX, -h * 0.235f)
+        );
+
+        // Центральная панель
         auto previewTitle = CCLabelBMFont::create(
             "PREVIEW",
             "bigFont.fnt"
         );
         previewTitle->setScale(0.55f);
-        previewTitle->setPosition({
-            centerX,
-            height * 0.28f
-        });
-        this->addChild(previewTitle);
+
+        m_mainLayer->addChildAtPosition(
+            previewTitle,
+            Anchor::Center,
+            ccp(centerX, h * 0.255f)
+        );
 
         auto preview = CCLayerColor::create(
-            ccc4(12, 8, 24, 255),
-            width * 0.34f,
-            height * 0.43f
+            ccc4(10, 7, 23, 255),
+            w * 0.33f,
+            h * 0.43f
         );
-        preview->setPosition({
-            -width * 0.17f,
-            -height * 0.16f
-        });
-        this->addChild(preview);
+
+        m_mainLayer->addChildAtPosition(
+            preview,
+            Anchor::Center,
+            ccp(centerX, -h * 0.025f)
+        );
 
         auto previewText = CCLabelBMFont::create(
             "LEVEL PREVIEW",
             "bigFont.fnt"
         );
         previewText->setScale(0.45f);
-        previewText->setPosition({
-            centerX,
-            -height * 0.025f
-        });
-        this->addChild(previewText);
 
-        m_selectionLabel = CCLabelBMFont::create(
-            "Selected objects: 0",
+        m_mainLayer->addChildAtPosition(
+            previewText,
+            Anchor::Center,
+            ccp(centerX, -h * 0.025f)
+        );
+
+        std::string countText =
+            "Selected objects: " + std::to_string(selectedCount);
+
+        auto selectionLabel = CCLabelBMFont::create(
+            countText.c_str(),
             "bigFont.fnt"
         );
-        m_selectionLabel->setScale(0.42f);
-        m_selectionLabel->setPosition({
-            centerX,
-            -height * 0.34f
-        });
-        this->addChild(m_selectionLabel);
+        selectionLabel->setScale(0.40f);
 
-        auto countText =
-            "Selected objects: " +
-            std::to_string(selectedCount);
+        m_mainLayer->addChildAtPosition(
+            selectionLabel,
+            Anchor::Center,
+            ccp(centerX, -h * 0.285f)
+        );
 
-        m_selectionLabel->setString(countText.c_str());
-
-        // Правая панель — ИИ-чат
+        // Правая панель — AI CHAT
         auto chatTitle = CCLabelBMFont::create(
             "AI CHAT",
             "bigFont.fnt"
         );
         chatTitle->setScale(0.55f);
-        chatTitle->setPosition({
-            rightX,
-            height * 0.28f
-        });
-        this->addChild(chatTitle);
+
+        m_mainLayer->addChildAtPosition(
+            chatTitle,
+            Anchor::Center,
+            ccp(rightX, h * 0.255f)
+        );
 
         auto chatMessage = CCLabelBMFont::create(
-            "Hello! Describe your\n"
-            "decoration idea.\n"
-            "I will help create it!",
+            "Hello!\n"
+            "Describe your idea.\n"
+            "AI connection is\n"
+            "not ready yet.",
             "bigFont.fnt"
         );
-        chatMessage->setScale(0.42f);
-        chatMessage->setPosition({
-            rightX,
-            height * 0.10f
-        });
-        this->addChild(chatMessage);
+        chatMessage->setScale(0.39f);
+
+        m_mainLayer->addChildAtPosition(
+            chatMessage,
+            Anchor::Center,
+            ccp(rightX, h * 0.045f)
+        );
 
         auto chatHint = CCLabelBMFont::create(
-            "AI connection: not ready",
+            "AI: NOT CONNECTED",
             "bigFont.fnt"
         );
-        chatHint->setScale(0.34f);
-        chatHint->setPosition({
-            rightX,
-            -height * 0.25f
-        });
-        this->addChild(chatHint);
+        chatHint->setScale(0.32f);
+
+        m_mainLayer->addChildAtPosition(
+            chatHint,
+            Anchor::Center,
+            ccp(rightX, -h * 0.235f)
+        );
 
         return true;
     }
@@ -224,7 +240,8 @@ protected:
         };
 
         int index = sender->getTag();
-        if (index < 0 || index >= 8) return;
+        if (index < 0 || index >= 8)
+            return;
 
         m_selectedStyle = styles[index];
 
@@ -267,11 +284,11 @@ class $modify(AIEditorUI, EditorUI) {
         auto menu = CCMenu::create();
         menu->setPosition({0, 0});
 
-        auto size = CCDirector::sharedDirector()->getWinSize();
+        auto win = CCDirector::sharedDirector()->getWinSize();
 
         button->setPosition({
             48.f,
-            size.height / 2.f
+            win.height / 2.f
         });
 
         menu->addChild(button);
@@ -281,9 +298,10 @@ class $modify(AIEditorUI, EditorUI) {
     }
 
     void onAI(CCObject*) {
-        auto count = getSelectionCount(this);
+        auto popup = AIDecorPopup::create(
+            getSelectionCount(this)
+        );
 
-        auto popup = AIDecorPopup::create(count);
         if (popup) {
             popup->show();
         }
