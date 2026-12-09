@@ -1,0 +1,21 @@
+name: Build AI Auto Decor
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build Android Mod
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build with Geode
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: 6.0.0
