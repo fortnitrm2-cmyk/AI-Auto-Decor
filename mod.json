@@ -1,0 +1,14 @@
+{
+  "geode": "6.0.0",
+  "gd": {
+    "android": "2.2091"
+  },
+  "id": "fortnitrm2.ai-auto-decor",
+  "name": "AI Auto Decor",
+  "version": "v0.1.0",
+  "developer": "fortnitrm2-cmyk",
+  "description": "AI-assisted decoration tools for the Geometry Dash editor.",
+  "links": {
+    "source": "https://github.com/fortnitrm2-cmyk/AI-Auto-Decor"
+  }
+}
